@@ -1,7 +1,7 @@
 // เหมียวโฮ่ง: serves the page and relays who is where and what they say.
 // Nothing is written to disk; a player's data is gone when they leave.
 const http = require('http'), fs = require('fs'), path = require('path'), { WebSocketServer } = require('ws');
-const PORT = process.env.PORT || 3000, MAX = 120, IDLE = 30 * 60e3;
+const PORT = process.env.PORT || 3000, MAX = 120, IDLE = 60 * 60e3;
 const page = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').replace('</title>', '</title>\n<script src="/net.js"></script>');
 const net = fs.readFileSync(path.join(__dirname, 'net.js'), 'utf8');
 

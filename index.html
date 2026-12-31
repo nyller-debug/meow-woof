@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
 <title>เหมียวโฮ่ง</title>
-<meta name="claude:search" content="A cute 16-bit pixel-art multiplayer hangout game in Thai, like a tiny virtual pet town or chat world. Pick one of 8 cats or 8 dogs, type a Thai or English name of up to 6 letters, walk around a snowy Christmas and New Year park with a big lit tree and falling snow, collect snacks, make snowballs and throw them at friends, hear soft holiday piano, and talk by typing or voice in speech bubbles of up to 10 words. Works on phone and computer. Fireworks go off at midnight Thai time or when someone says the word. Idle characters disappear after 30 minutes.">
+<meta name="claude:search" content="A cute 16-bit pixel-art multiplayer hangout game in Thai, like a tiny virtual pet town or chat world. Pick one of 8 cats or 8 dogs, type a Thai or English name of up to 6 letters, walk around a snowy Christmas and New Year park with a big lit tree and falling snow, collect snacks, make snowballs and throw them at friends, hear soft holiday piano, and talk by typing or voice in speech bubbles of up to 10 words. Works on phone and computer. Fireworks go off at midnight Thai time or when someone says the word. Idle characters disappear after 60 minutes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap">
 <style>
@@ -111,12 +111,12 @@ claude-share{position:fixed;right:12px;top:62px;--claude-background:#fff8ec;--cl
   <p id="err" role="alert"></p>
 </form></div>
 
-<div id="gone" hidden role="dialog" aria-modal="true" aria-labelledby="gt"><div><h2 id="gt">ตัวละครหายไปแล้ว</h2><p>นิ่งเกิน 30 นาที เลยกลับบ้านไปนอน กดเพื่อกลับเข้าสวนอีกครั้ง</p><button id="back" type="button">กลับเข้าเล่น</button></div></div>
+<div id="gone" hidden role="dialog" aria-modal="true" aria-labelledby="gt"><div><h2 id="gt">ตัวละครหายไปแล้ว</h2><p>นิ่งเกิน 60 นาที เลยกลับบ้านไปนอน กดเพื่อกลับเข้าสวนอีกครั้ง</p><button id="back" type="button">กลับเข้าเล่น</button></div></div>
 
 <script>
 {
 const $=i=>document.getElementById(i);
-const IDLE=30*60e3, SLEEP=2*60e3, MAXW=10, W=1280, H=960, S=40;
+const IDLE=60*60e3, SLEEP=2*60e3, MAXW=10, W=1280, H=960, S=40;
 const store={get(k){try{return JSON.parse(sessionStorage.getItem(k)||localStorage.getItem(k))}catch{return null}},
   set(k,v,s){try{(s?sessionStorage:localStorage).setItem(k,JSON.stringify(v))}catch{}},del(k){try{sessionStorage.removeItem(k)}catch{}}};
 let fontsIn=0;
