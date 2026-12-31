@@ -8,6 +8,7 @@
 :root{color-scheme:light;--ink:#3b1f4a;--pink:#ff8a94;--butter:#ffe28f;--paper:#fff8ec;--line:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:#b3c9ec;color:var(--ink);font:500 16px/1.4 Mali,"Noto Sans Thai",Thonburi,"Leelawadee UI",sans-serif;overflow:hidden}
 [hidden]{display:none!important}
 button,input{font:inherit;color:inherit;border:0;border-radius:0}
@@ -16,6 +17,13 @@ button:active{transform:translateY(2px)}
 :focus-visible{outline:3px solid #1769d2;outline-offset:4px}
 canvas{image-rendering:pixelated}
 #world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#pick,#gone{z-index:2}
+#talk{z-index:1;position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#talk div{position:absolute;left:0;top:0;width:max-content;max-width:min(240px,calc(100vw - 32px));padding:6px 12px;background:#fff;box-shadow:var(--line);font-weight:700;font-size:15px;line-height:1.55;text-align:center;overflow-wrap:anywhere;text-wrap:balance}
+#talk .me{background:#ffe9f1;z-index:2}
+#talk i{position:absolute;top:100%;left:var(--t);width:12px;height:9px;margin-left:-6px;background:linear-gradient(var(--ink),var(--ink)) 0 3px/12px 3px no-repeat,linear-gradient(var(--ink),var(--ink)) 3px 6px/6px 3px no-repeat}
+#talk i::after{content:"";position:absolute;left:3px;top:0;width:6px;height:6px;background:inherit;background:#fff}
+#talk .me i::after{background:#ffe9f1}
 #pick{position:fixed;inset:0;overflow-y:auto;display:grid;padding:16px;}
 #card{margin:auto;width:min(100%,900px);display:grid;gap:12px;background:#ffd3d6;box-shadow:var(--line),0 10px 0 #3b1f4a40;padding:14px 18px 8px}
 #logo{display:block;margin:auto;max-width:100%;height:auto}
@@ -36,7 +44,7 @@ h1{margin:0;line-height:0}
 #top button{min-height:36px;font-size:14px}
 #out{margin-left:auto}
 claude-share{position:fixed;right:12px;top:62px;--claude-background:#fff8ec;--claude-color:#3b1f4a;--claude-radius:0}
-#log{position:fixed;top:62px;left:12px;width:min(290px,calc(100% - 124px));background:#fff8ecee;box-shadow:var(--line)}
+#log{position:fixed;top:62px;left:12px;width:min(290px,calc(100% - 136px));background:#fff8ecee;box-shadow:var(--line)}
 #log summary{padding:0 12px;min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;font-size:14px}
 #lines{margin:0;padding:0 12px 10px;list-style:none;max-height:min(170px,26vh);overflow-y:auto;font-size:14px;overflow-wrap:anywhere}
 #lines b{margin-right:6px}
@@ -52,14 +60,15 @@ claude-share{position:fixed;right:12px;top:62px;--claude-background:#fff8ec;--cl
 #mic.on{background:#c3002f;color:#fff}
 #tip{max-width:760px;margin:0 auto;font-size:14px;font-weight:700}
 #tip:not(:empty){margin-bottom:8px}
-#cry{position:fixed;right:16px;bottom:88px;height:60px;min-width:76px}
-#pad{position:fixed;left:14px;bottom:84px;display:none;grid-template:repeat(3,48px)/repeat(3,48px)}
+#cry{position:fixed;right:16px;bottom:calc(var(--bar,68px) + 20px);height:60px;min-width:76px}
+#pad{position:fixed;left:14px;bottom:calc(var(--bar,68px) + 16px);display:none;grid-template:repeat(3,48px)/repeat(3,48px)}
 #pad button{background:#fff8ecd9;padding:0;touch-action:none;display:grid;place-items:center}
 #pad svg{width:20px;height:20px;pointer-events:none}
 @media(pointer:coarse){#pad{display:grid}}
-#ny{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);flex-direction:column;gap:0;line-height:1.25;text-align:center;font-variant-numeric:tabular-nums}
+#ny{position:fixed;left:50%;bottom:calc(var(--bar,68px) + 20px);transform:translateX(-50%);flex-direction:column;gap:0;line-height:1.25;text-align:center;font-variant-numeric:tabular-nums}
 @media(max-width:640px){#ny{left:168px;right:112px;transform:none;padding:4px}}
-#zoom{position:fixed;right:16px;bottom:166px;display:grid;gap:9px}#zoom button{font-size:22px;padding:0;background:var(--paper)}#zoom button:disabled{opacity:.45}
+@media(max-width:385px){#ny{left:auto;right:16px;bottom:calc(var(--bar,68px) + 212px);padding:4px 8px}}
+#zoom{position:fixed;right:16px;bottom:calc(var(--bar,68px) + 98px);display:grid;gap:9px}#zoom button{font-size:22px;padding:0;background:var(--paper)}#zoom button:disabled{opacity:.45}
 #gone{position:fixed;inset:0;display:grid;place-items:center;background:#3b1f4acc;padding:20px}
 #gone>div{background:var(--paper);box-shadow:var(--line);padding:22px;max-width:360px;text-align:center}
 #gone h2{margin:0 0 6px;font-size:22px}
@@ -68,6 +77,7 @@ claude-share{position:fixed;right:12px;top:62px;--claude-background:#fff8ec;--cl
 </style></head><body>
 <canvas id="world" aria-label="สวนของหมาแมว แตะเพื่อเดิน"></canvas>
 
+<div id="talk" aria-hidden="true"></div>
 <div id="play" hidden>
   <div id="top"><span class="chip" id="net" role="status">กำลังเชื่อมต่อ</span><span class="chip"><canvas id="snack" width="16" height="12" style="width:32px;height:24px"></canvas><span id="score">0</span></span><button id="out" type="button">เปลี่ยนตัว</button></div>
   <claude-share></claude-share>
@@ -430,13 +440,19 @@ function size(){dpr=Math.min(3,devicePixelRatio||1);vw=innerWidth;vh=innerHeight
 size();addEventListener('resize',size);
 const zoom=d=>{want=(d>0?ZS.find(z=>z>Z+.01):ZS.findLast(z=>z<Z-.01))??want;try{localStorage.setItem('mh.zoom',want)}catch{}touch();size()};$('zo').onclick=()=>zoom(-1);$('zi').onclick=()=>zoom(1);
 const F=(w,s)=>`${w} ${s}px Mali,"Noto Sans Thai",sans-serif`;
-const pixBox=(x,y,w,h,fill)=>{const s=3;g.fillStyle='#3b1f4a';g.fillRect(x+s,y-s,w-2*s,h+2*s);g.fillRect(x-s,y+s,w+2*s,h-2*s);g.fillRect(x,y,w,h);g.fillStyle=fill;g.fillRect(x+s,y,w-2*s,h);g.fillRect(x,y+s,w,h-2*s)};
-function wrap(t,max){const out=[''];for(let[s]of words(t)){if(g.measureText(out.at(-1)+s).width>max&&out.at(-1)){out.push('');s=s.trimStart()}
-    while(g.measureText(s).width>max){let n=s.length;while(n>1&&g.measureText(s.slice(0,n)).width>max)n--;out[out.length-1]=s.slice(0,n);s=s.slice(n);out.push('')}out[out.length-1]+=s}return out.map(s=>s.trim()).filter(Boolean)}
-function bubble(a,x,y){g.font=F(700,15);const L=wrap(a.say,Math.min(210,vw-60)),lh=23,w=Math.max(34,...L.map(s=>g.measureText(s).width))+20,h=L.length*lh+10;
-  const bx=Math.round(num(x-w/2,10,vw-w-10)),by=Math.round(Math.max(56,y-h-12));pixBox(bx,by,w,h,a.me?'#ffe9f1':'#ffffff');
-  const tx=Math.round(num(x,bx+12,bx+w-12));g.fillStyle='#3b1f4a';g.fillRect(tx-6,by+h,12,6);g.fillRect(tx-3,by+h+6,6,3);g.fillStyle=a.me?'#ffe9f1':'#ffffff';g.fillRect(tx-3,by+h-1,6,6);
-  g.fillStyle='#3b1f4a';g.textAlign='center';L.forEach((s,i)=>g.fillText(s,bx+w/2,by+22+i*lh))}
+// Speech bubbles are page elements, so the box always grows to fit its text in any font.
+const boxes=new Map();
+function bubbles(list){const live=new Set(),put=[],log=$('log').getBoundingClientRect();
+  for(const{a,x,y}of list){live.add(a.id);let b=boxes.get(a.id);
+    if(!b){const e=document.createElement('div'),t=document.createElement('span');e.className=a.me?'me':'';e.append(t,document.createElement('i'));$('talk').append(e);boxes.set(a.id,b={e,t})}
+    if(b.say!==a.say||b.vw!==vw||b.f!==fontsIn){b.say=b.t.textContent=a.say;b.vw=vw;b.f=fontsIn;b.e.style.width='';b.e.style.width=Math.ceil(b.t.getBoundingClientRect().width)+25+'px';b.w=b.e.offsetWidth;b.h=b.e.offsetHeight}
+    const L=Math.round(num(x-b.w/2,12,Math.max(12,vw-b.w-12))),min=(L<log.right+6?log.bottom:56)+10;const near=put.filter(p=>L<p.r+8&&L+b.w>p.l-8),want=Math.max(min,y-b.h-12),max=vh-barH-b.h-14;
+    // nearest free height; when the screen is full the words are still in the chat list
+    const T=[want,...near.flatMap(p=>[p.t-b.h-15,p.b+15])].map(Math.round).filter(T=>T>=min-1&&T<=max&&!near.some(p=>T<p.b+14&&T+b.h>p.t-14)).sort((p,q)=>Math.abs(p-want)-Math.abs(q-want))[0];
+    const hide=T==null||a.bot&&T>y+10;b.e.style.visibility=hide?'hidden':'';if(hide)continue;
+    b.e.style.transform=`translate(${L}px,${T}px)`;b.e.style.setProperty('--t',Math.round(num(x-L,12,b.w-12))+'px');put.push({l:L,r:L+b.w,t:T,b:T+b.h})}
+  for(const[id,b]of boxes)if(!live.has(id)){b.e.remove();boxes.delete(id)}}
+let fontsIn=0;document.fonts?.addEventListener?.('loadingdone',()=>fontsIn++);
 const bulbs=(o,t)=>o.cv.lights?.forEach(([x,y],i)=>{const on=calm||(Math.floor(t/600)+i)%3;if(!on)return;const X=Math.round(o.x-o.ax)+x,Y=Math.round(o.y-o.ay)+y,a=g.globalAlpha;g.fillStyle=['#ff8c9c','#fff0a0','#a5e4ff'][i%3];g.globalAlpha=a*.3;g.fillRect(X-4,Y-3,8,6);g.fillRect(X-3,Y-4,6,8);g.globalAlpha=a;g.fillRect(X-1,Y-2,2,3)});
 let prev=performance.now(),pt=0;
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-prev)/1e3);prev=t;const now=Date.now();
@@ -448,9 +464,9 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-prev)/1e
   g.fillStyle='#ffffff';for(let i=0;i<16;i++){const x=POND[0]-95+rnd(i,7)*190|0,y=POND[1]-45+rnd(i,8)*90|0;if(pond(x,y)<.75&&Math.sin(t/700+i*2)>.4)g.fillRect(x,y,4,1)}
   const all=things.map(o=>({y:o.y,o})),who=[];
   const put=a=>{who.push(a);all.push({y:a.y,a})};
-  if(me)put({...me,me:1});
-  for(const o of visible()){const q=1-Math.exp(-dt*11);if(Math.hypot(o.tx-o.x,o.ty-o.y)>160){o.x=o.tx;o.y=o.ty}const mv=Math.hypot(o.tx-o.x,o.ty-o.y);o.x+=(o.tx-o.x)*q;o.y+=(o.ty-o.y)*q;put({...o,w:o.w||mv>2})}
-  for(const b of BOTS)put({...b,...botAt(b,now),until:Infinity,bot:1});
+  if(me)put({...me,me:1,id:'me'});
+  for(const[id,o]of others){if(now-o.at>=IDLE)continue;const q=1-Math.exp(-dt*11);if(Math.hypot(o.tx-o.x,o.ty-o.y)>160){o.x=o.tx;o.y=o.ty}const mv=Math.hypot(o.tx-o.x,o.ty-o.y);o.x+=(o.tx-o.x)*q;o.y+=(o.ty-o.y)*q;put({...o,id,w:o.w||mv>2})}
+  for(const b of BOTS)put({...b,id:'bot'+b.k,...botAt(b,now),until:Infinity,bot:1});
   if(me)for(const[id,x,y]of snacks(now)){const b=calm?0:Math.round(Math.sin(t/300+id)*1.5);all.push({y,s:[x,y,b]})}
   all.sort((p,q)=>p.y-q.y);
   for(const{o,a,s}of all){
@@ -467,11 +483,11 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-prev)/1e
   for(const a of who){const[x,y]=sc(a);if(x<-60||x>vw+60||y<-20||y>vh+120)continue;
     if(me||a.bot){g.font=F(700,14);const n=a.bot?a.n+' (บอท)':a.n;g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#3b1f4a';g.strokeText(n,x,y+17);g.fillStyle=a.me?'#ffe28f':'#ffffff';g.fillText(n,x,y+17)}
     if(a.z&&!(a.say&&a.until>now)){g.font=F(700,18);g.fillStyle='#3b1f4a';g.fillText('z'.repeat(1+Math.floor(t/600)%3),x+16*Z,y-34*Z)}}
-  if(me)for(const a of who.sort((p,q)=>!!p.me-!!q.me))if(a.say&&a.until>now){const[x,y]=sc(a);if(x>-20&&x<vw+20&&y>0&&y<vh+60)bubble(a,x,y-37*Z)}
+  const rank=a=>a.me?0:a.bot?2:1;bubbles(me?who.filter(a=>a.say&&a.until>now).sort((p,q)=>rank(p)-rank(q)).map(a=>{const[x,y]=sc(a);return{a,x,y:y-37*Z}}).filter(({x,y})=>x>-20&&x<vw+20&&y>-37*Z&&y<vh-barH):[])
   const cd=party(now),d=thDate(now);if(me){if(cd)bigText(cd,vh*.34,120);else if(show&&(thai(now)<6e4||thai(now)%6e4<1e4)&&(d.getUTCMonth()==0&&d.getUTCDate()==1||location.hash=='#fireworks'&&d.getUTCMonth()==11))bigText('สวัสดีปีใหม่ '+(d.getUTCFullYear()+543+(d.getUTCMonth()==11?1:0)),Math.max(150,vh*.24),Math.min(52,vw/9.5))}
   for(let i=pops.length;i--;){const p=pops[i],q=(t-p.t)/700;if(q>1){pops.splice(i,1);continue}const[x,y]=sc(p);g.font=F(700,20);g.lineWidth=5;g.strokeStyle='#3b1f4a';g.strokeText('+1',x,y-q*26);g.fillStyle='#ffe28f';g.fillText('+1',x,y-q*26)}
 }
-new ResizeObserver(e=>{barH=$('bar').offsetHeight||70}).observe($('bar'));
+new ResizeObserver(e=>{barH=$('bar').offsetHeight||70;document.body.style.setProperty('--bar',barH+'px')}).observe($('bar'));
 const was=store.get('mh.in');
 if(was&&cleanName(was.n)&&Date.now()-was.last<IDLE)enter({n:cleanName(was.n),k:num(was.k,0,15)|0,x:num(was.x,0,W),y:num(was.y,0,H),score:num(was.score,0,1e6)|0});
 requestAnimationFrame(frame);
