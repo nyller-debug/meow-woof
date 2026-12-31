@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
 <title>เหมียวโฮ่ง</title>
-<meta name="claude:search" content="A cute 16-bit pixel-art multiplayer hangout game in Thai, like a tiny virtual pet town or chat world. Pick one of 8 cats or 8 dogs, type a Thai or English name of up to 6 letters, walk around a snowy Christmas and New Year park with a big lit tree and falling snow, collect snacks, make snowballs and throw them at friends, and talk by typing or voice in speech bubbles of up to 10 words. Works on phone and computer. Fireworks go off at midnight Thai time or when someone says the word. Idle characters disappear after 30 minutes.">
+<meta name="claude:search" content="A cute 16-bit pixel-art multiplayer hangout game in Thai, like a tiny virtual pet town or chat world. Pick one of 8 cats or 8 dogs, type a Thai or English name of up to 6 letters, walk around a snowy Christmas and New Year park with a big lit tree and falling snow, collect snacks, make snowballs and throw them at friends, hear soft holiday piano, and talk by typing or voice in speech bubbles of up to 10 words. Works on phone and computer. Fireworks go off at midnight Thai time or when someone says the word. Idle characters disappear after 30 minutes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap">
 <style>
@@ -74,8 +74,8 @@ claude-share{position:fixed;right:12px;top:62px;--claude-background:#fff8ec;--cl
 @media(pointer:coarse){#pad{display:grid}}
 #ny{position:fixed;left:50%;bottom:calc(var(--bar,68px) + 20px);transform:translateX(-50%);flex-direction:column;gap:0;line-height:1.25;text-align:center;font-variant-numeric:tabular-nums}
 @media(max-width:640px){#ny{left:168px;right:112px;transform:none;padding:4px}}
-@media(max-width:385px){#ny{left:auto;right:16px;bottom:calc(var(--bar,68px) + 212px);padding:4px 8px}}
-#zoom{position:fixed;right:16px;bottom:calc(var(--bar,68px) + 98px);display:grid;gap:9px}#zoom button{font-size:22px;padding:0;background:var(--paper)}#zoom button:disabled{opacity:.45}
+@media(max-width:385px){#ny{left:auto;right:16px;bottom:calc(var(--bar,68px) + 265px);padding:4px 8px}}
+#zoom{position:fixed;right:16px;bottom:calc(var(--bar,68px) + 98px);display:grid;gap:9px}#zoom button{font-size:22px;padding:0;background:var(--paper)}#zoom button:disabled{opacity:.45}#tune{display:grid;place-items:center}#tune[aria-pressed=true] #off{display:none}
 #gone{position:fixed;inset:0;display:grid;place-items:center;background:#3b1f4acc;padding:20px}
 #gone>div{background:var(--paper);box-shadow:var(--line);padding:22px;max-width:360px;text-align:center}
 #gone h2{margin:0 0 6px;font-size:22px}
@@ -92,7 +92,7 @@ claude-share{position:fixed;right:12px;top:62px;--claude-background:#fff8ec;--cl
   <details id="log"><summary>แชทล่าสุด</summary><ul id="lines" aria-live="polite"></ul></details></div>
   <div id="pad" aria-label="ปุ่มเดิน"></div>
   <div id="ny" class="chip" hidden><span>ปีใหม่ใน</span><span id="left"></span></div>
-  <div id="zoom"><button id="zi" type="button" aria-label="ซูมเข้า">+</button><button id="zo" type="button" aria-label="ซูมออก">−</button></div>
+  <div id="zoom"><button id="tune" type="button" aria-pressed="true" aria-label="เพลงเปียโน"><svg viewBox="0 0 11 11" width="22" height="22" fill="currentColor" shape-rendering="crispEdges"><path d="M3 1h7v7H9v1H7V8H6V6h2V3H5v6H4v1H2V9H1V7h2z"/><path id="off" d="M0 0h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2H9v-1H8V9H7V8H6V7H5V6H4V5H3V4H2V3H1V2H0z" fill="#c3002f"/></svg></button><button id="zi" type="button" aria-label="ซูมเข้า">+</button><button id="zo" type="button" aria-label="ซูมออก">−</button></div>
   <button id="cry" type="button">เหมียว!</button>
   <div id="bar"><div id="tip" role="status"></div>
     <form id="chat" autocomplete="off">
@@ -344,8 +344,8 @@ function enter(o){let[x,y]=[o.x,o.y];if(x==null||!free(x,y,8)){const a=Math.rand
   me={n:o.n,k:o.k,x,y,d:0,w:0};score=o.score||0;touch();goal=null;keys.clear();
   $('pick').hidden=$('gone').hidden=true;$('play').hidden=false;$('score').textContent=score;$('cry').textContent=K[me.k].dog?'โฮ่ง!':'เหมียว!';
   const g=$('snack').getContext('2d');g.clearRect(0,0,16,12);g.drawImage(K[me.k].dog?bone:fish,0,0);
-  store.set('mh.me',{n:me.n,k:me.k});sent='';publish(1);saveMe();net();tip('กดค้างที่พื้นเพื่อปั้นหิมะ แล้วแตะตัวที่จะปา หรือพิมพ์ "พลุ" เพื่อจุดพลุ')}
-function leave(){room?.presence({n:null,k:null,x:null,y:null,d:null,w:null,z:null,m:null,b:null,s:null}).catch(()=>{});me=null;sent='';store.del('mh.in');hush();net()}
+  store.set('mh.me',{n:me.n,k:me.k});sent='';publish(1);saveMe();net();music();tip('กดค้างที่พื้นเพื่อปั้นหิมะ แล้วแตะตัวที่จะปา หรือพิมพ์ "พลุ" เพื่อจุดพลุ')}
+function leave(){room?.presence({n:null,k:null,x:null,y:null,d:null,w:null,z:null,m:null,b:null,s:null}).catch(()=>{});me=null;sent='';store.del('mh.in');hush();net();music()}
 let ghost=null;
 function checkIdle(){if(me&&Date.now()-last>=IDLE){ghost={n:me.n,k:me.k,score};leave();$('play').hidden=true;$('gone').hidden=false;$('back').focus()}
   net()}
@@ -386,10 +386,36 @@ $('cry').onclick=()=>speak(K[me.k].dog?'โฮ่ง โฮ่ง!':'เหม�
 say.value=store.get('mh.draft')||'';recount();
 $('log').open=innerWidth>700;
 
+/* ---------- soft piano: traditional tunes, played note by note ---------- */
+const SONGS=[ // Auld Lang Syne, Jingle Bells, We Wish You a Merry Christmas. note:beats, one chord per bar
+ {bar:4,up:1,bpm:84,m:'C4:1 F4:1.5 F4:.5 F4:1 A4:1 G4:1.5 F4:.5 G4:1 A4:1 F4:1.5 F4:.5 A4:1 C5:1 D5:3 D5:1 C5:1.5 A4:.5 A4:1 F4:1 G4:1.5 F4:.5 G4:1 A4:1 F4:1.5 D4:.5 D4:1 C4:1 F4:3 D5:1 C5:1.5 A4:.5 A4:1 F4:1 G4:1.5 F4:.5 G4:1 D5:1 C5:1.5 A4:.5 A4:1 C5:1 D5:3 D5:1 C5:1.5 A4:.5 A4:1 F4:1 G4:1.5 F4:.5 G4:1 A4:1 F4:1.5 D4:.5 D4:1 C4:1 F4:4',c:'F C F Bb F C Bb/C F F C F Bb F C Bb/C F'},
+ {bar:4,up:0,bpm:116,m:'A4:1 A4:1 A4:2 A4:1 A4:1 A4:2 A4:1 C5:1 F4:1.5 G4:.5 A4:4 Bb4:1 Bb4:1 Bb4:1.5 Bb4:.5 Bb4:1 A4:1 A4:1 A4:.5 A4:.5 A4:1 G4:1 G4:1 A4:1 G4:2 C5:2 A4:1 A4:1 A4:2 A4:1 A4:1 A4:2 A4:1 C5:1 F4:1.5 G4:.5 A4:4 Bb4:1 Bb4:1 Bb4:1.5 Bb4:.5 Bb4:1 A4:1 A4:1 A4:.5 A4:.5 C5:1 C5:1 Bb4:1 G4:1 F4:4',c:'F F F F Bb F G C F F F F Bb F C F'},
+ {bar:3,up:1,bpm:112,m:'C4:1 F4:1 F4:.5 G4:.5 F4:.5 E4:.5 D4:1 D4:1 D4:1 G4:1 G4:.5 A4:.5 G4:.5 F4:.5 E4:1 C4:1 C4:1 A4:1 A4:.5 Bb4:.5 A4:.5 G4:.5 F4:1 D4:1 C4:.5 C4:.5 D4:1 G4:1 E4:1 F4:2 C4:1 F4:1 F4:1 F4:1 E4:2 E4:1 F4:1 E4:1 D4:1 C4:2 G4:1 A4:1 G4:1 F4:1 C5:1 C4:1 C4:.5 C4:.5 D4:1 G4:1 E4:1 F4:3',c:'F Bb G C A Dm C F F C G C F F C F'}];
+const CH={F:[41,45,48],C:[36,43,52],Bb:[34,41,50],G:[43,47,50],A:[45,49,52],Dm:[38,45,53]};
+const midi=n=>({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]]-(n[1]=='b'?1:0)+12*(+n.at(-1)+1));
+function score2notes(S){const o=[];let b=0;for(const x of S.m.split(' ')){const[n,d]=x.split(':');o.push([b,midi(n),+d,.5]);b+=+d}
+  S.c.split(' ').forEach((bar,i)=>{const t=S.up+i*S.bar,cs=bar.split('/').map(c=>CH[c]);for(let k=0;k<S.bar;k++){const c=cs[cs.length>1&&k>=S.bar/2?1:0];o.push([t+k,c[cs.length>1?(k%2)*2:[0,2,1,2][k]]+(k?12:0),1.6,k?.17:.26])}});return{o:o.sort((a,b)=>a[0]-b[0]),len:Math.max(b,S.up+S.c.split(' ').length*S.bar)}}
+// one key: a few fading harmonics, higher ones dying sooner, like a felted piano
+function key(ac,out,t,m,dur,v){const f=440*2**((m-69)/12);[[1,1,1],[2,.32,.55],[3,.1,.35],[4,.05,.2]].forEach(([h,a,l])=>{const o=ac.createOscillator(),e=ac.createGain(),d=(1.1+dur*.5)*l*Math.min(1.5,Math.sqrt(330/f)+.35);
+  o.frequency.value=f*h*(1+h*h*.00015);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v*a,t+.012);e.gain.exponentialRampToValueAtTime(.0001,t+.012+d);o.connect(e).connect(out);o.start(t);o.stop(t+d+.05)})}
+function piano(ac){const out=ac.createGain(),lp=ac.createBiquadFilter(),dl=ac.createDelay(1),fb=ac.createGain(),wet=ac.createGain();out.gain.value=.16;lp.frequency.value=2600;dl.delayTime.value=.23;fb.gain.value=.28;wet.gain.value=.22;
+  out.connect(lp);lp.connect(ac.destination);lp.connect(dl);dl.connect(fb).connect(dl);dl.connect(wet).connect(ac.destination);return out}
+let ac=null,bus=null,tune=store.get('mh.tune')!==false,song=-1,queue=[],songEnd=0,listening=false;
+function feed(){if(!ac||ac.state!='running')return;const T=ac.currentTime;
+  if(!queue.length&&T>songEnd-1.5){song=thai(Date.now())<SHOW?0:(song+1)%SONGS.length;const S=SONGS[song],n=score2notes(S),q=60/S.bpm,t0=Math.max(T+.15,songEnd+1.5);queue=n.o.map(([b,m,d,v])=>[t0+b*q,m,d*q,v]);songEnd=t0+n.len*q}
+  while(queue.length&&queue[0][0]<T+1.4){const[t,m,d,v]=queue.shift();if(t>T-.05)key(ac,bus,Math.max(t,T),m,d,v)}}
+function music(){const want=tune&&me&&!listening&&!document.hidden;
+  if(want){try{ac??=new(self.AudioContext||self.webkitAudioContext)();bus??=piano(ac);if(ac.state!='running')ac.resume().then(feed).catch(()=>{})}catch{}}else if(ac?.state=='running')ac.suspend().catch(()=>{})}
+setInterval(feed,400);
+for(const e of['pointerup','keydown'])addEventListener(e,()=>{if(ac?.state!='running')music()});
+document.addEventListener('visibilitychange',music);
+const drawTune=()=>$('tune').setAttribute('aria-pressed',tune);drawTune();
+$('tune').onclick=()=>{tune=!tune;try{localStorage.setItem('mh.tune',tune)}catch{}drawTune();touch();music()};
+
 /* ---------- voice to text ---------- */
 let dict=null,lang='th',voice=null,quiet;const noDict={};const SR=self.SpeechRecognition||self.webkitSpeechRecognition;let rec=null;
 const NOMIC='เครื่องนี้ใช้ไมค์ในเกมไม่ได้ ลองกดรูปไมค์บนแป้นพิมพ์มือถือแทน';
-const micOn=on=>{$('mic').classList.toggle('on',on);$('mic').setAttribute('aria-pressed',on);if(on)tip(lang=='th'?'กำลังฟังภาษาไทย พูดได้เลย':'Listening in English',1);else if(/กำลังฟัง|Listening/.test($('tip').textContent))tip('')};
+const micOn=on=>{listening=on;music();$('mic').classList.toggle('on',on);$('mic').setAttribute('aria-pressed',on);if(on)tip(lang=='th'?'กำลังฟังภาษาไทย พูดได้เลย':'Listening in English',1);else if(/กำลังฟัง|Listening/.test($('tip').textContent))tip('')};
 function heard(final,part){if(!voice)return;touch();voice.f+=final;const raw=(voice.f+part).trim();say.value=clip(raw);recount();clearTimeout(quiet);
   if(count(raw)>MAXW){tip('ครบ 10 คำแล้ว กดส่งได้เลย');stopMic()}else quiet=setTimeout(stopMic,2500)}
 function stopMic(){clearTimeout(quiet);rec?.stop();if(dict?.active())dict.stop().catch(()=>{})}
