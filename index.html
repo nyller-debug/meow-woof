@@ -3,7 +3,7 @@
 <title>เหมียวโฮ่ง</title>
 <meta name="claude:search" content="A cute 16-bit pixel-art multiplayer hangout game in Thai, like a tiny virtual pet town or chat world. Pick one of 8 cats or 8 dogs, type a Thai or English name of up to 6 letters, walk around a snowy Christmas and New Year park with a big lit tree and falling snow, collect snacks, and talk by typing or voice in speech bubbles of up to 10 words. Works on phone and computer. Fireworks go off at midnight Thai time. Idle characters disappear after 30 minutes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Sarabun:wght@500&display=swap">
 <style>
 :root{color-scheme:light;--ink:#3b1f4a;--pink:#ff8a94;--butter:#ffe28f;--paper:#fff8ec;--line:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink)}
 *{box-sizing:border-box;min-width:0}
@@ -19,7 +19,8 @@ canvas{image-rendering:pixelated}
 #world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #pick,#gone{z-index:2}
 #talk{z-index:1;position:fixed;inset:0;overflow:hidden;pointer-events:none}
-#talk div{position:absolute;left:0;top:0;width:max-content;max-width:min(240px,calc(100vw - 32px));padding:6px 12px;background:#fff;box-shadow:var(--line);font-weight:700;font-size:15px;line-height:1.55;text-align:center;overflow-wrap:anywhere;text-wrap:balance}
+#talk div{position:absolute;left:0;top:0;width:max-content;padding:7px 9px;background:#fff;box-shadow:var(--line)}
+#talk canvas{display:block}
 #talk .me{background:#ffe9f1;z-index:2}
 #talk i{position:absolute;top:100%;left:var(--t);width:12px;height:9px;margin-left:-6px;background:linear-gradient(var(--ink),var(--ink)) 0 3px/12px 3px no-repeat,linear-gradient(var(--ink),var(--ink)) 3px 6px/6px 3px no-repeat}
 #talk i::after{content:"";position:absolute;left:3px;top:0;width:6px;height:6px;background:inherit;background:#fff}
@@ -119,6 +120,7 @@ const $=i=>document.getElementById(i);
 const IDLE=30*60e3, SLEEP=2*60e3, MAXW=10, W=1280, H=960, S=40;
 const store={get(k){try{return JSON.parse(sessionStorage.getItem(k)||localStorage.getItem(k))}catch{return null}},
   set(k,v,s){try{(s?sessionStorage:localStorage).setItem(k,JSON.stringify(v))}catch{}},del(k){try{sessionStorage.removeItem(k)}catch{}}};
+const PXF='500 16px Sarabun,Thonburi,"Noto Sans Thai",sans-serif';let fontsIn=0;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- text rules ---------- */
@@ -367,7 +369,8 @@ function logo(){const c=document.createElement('canvas');c.width=150;c.height=50
   const m=g.getImageData(0,0,150,50).data,p=new Px(150,50);p.part('#3b1f4a',q=>{for(let y=0;y<48;y++)for(let x=0;x<150;x++)if(m[(y*150+x)*4+3]>110){q.set(x,y+1,'#c23a72');q.set(x,y+2,'#c23a72')}
     for(let y=0;y<48;y++)for(let x=0;x<150;x++)if(m[(y*150+x)*4+3]>110)q.set(x,y,y<20?'#fff1a8':y<28?'#ffc861':'#ff8a5c')});
   const L=$('logo');L.width=150;L.height=50;L.style.width='300px';L.getContext('2d').drawImage(p.canvas(),0,0)}
-logo();document.fonts?.load('700 31px Mali','เหมียวโฮ่ง').then(logo).catch(()=>{});
+logo();document.fonts?.load(PXF,'กa').then(()=>fontsIn++).catch(()=>{});
+document.fonts?.load('700 31px Mali','เหมียวโฮ่ง').then(logo).catch(()=>{});
 
 /* ---------- chat ---------- */
 const say=$('say'),cnt=$('cnt');let tipT,cool=0;
@@ -452,19 +455,29 @@ function size(){dpr=Math.min(3,devicePixelRatio||1);vw=innerWidth;vh=innerHeight
 size();addEventListener('resize',size);
 const zoom=d=>{want=(d>0?ZS.find(z=>z>Z+.01):ZS.findLast(z=>z<Z-.01))??want;try{localStorage.setItem('mh.zoom',want)}catch{}touch();size()};$('zo').onclick=()=>zoom(-1);$('zi').onclick=()=>zoom(1);
 const F=(w,s)=>`${w} ${s}px Mali,"Noto Sans Thai",sans-serif`;
-// Speech bubbles are page elements, so the box always grows to fit its text in any font.
+// 8-bit lettering: text drawn small with no smoothing, then cropped to its real ink,
+// so the bubble (a page element around it) always fits whatever font the phone has.
+const sheet=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+function pixelText(c,text,max){sheet.font=PXF;const wide=t=>sheet.measureText(t).width,L=[''];
+  for(let[s]of words(text)){if(L.at(-1)&&wide(L.at(-1)+s)>max){L.push('');s=s.trimStart()}
+    if(wide(s)>max)for(const{segment:q}of segG?segG.segment(s):[...s].map(segment=>({segment}))){if(L.at(-1)&&wide(L.at(-1)+q)>max)L.push('');L[L.length-1]+=q}
+    else L[L.length-1]+=s}
+  const W0=max+80,H0=L.length*21+20;sheet.canvas.width=W0;sheet.canvas.height=H0;sheet.font=PXF;sheet.textAlign='center';L.forEach((t,i)=>sheet.fillText(t.trim(),W0/2,24+i*21));
+  const m=sheet.getImageData(0,0,W0,H0),d=m.data;let l=W0,t=H0,R=0,b=0;
+  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const i=(y*W0+x)*4,on=d[i+3]>100;d[i]=59;d[i+1]=31;d[i+2]=74;d[i+3]=on?255:0;if(on){if(x<l)l=x;if(x>R)R=x;if(y<t)t=y;if(y>b)b=y}}
+  c.width=Math.max(1,R-l+1);c.height=Math.max(1,b-t+1);c.getContext('2d').putImageData(m,-l,-t)}
 const boxes=new Map();
 function bubbles(list){const live=new Set(),put=[],log=$('side').getBoundingClientRect();
   for(const{a,x,y}of list){live.add(a.id);let b=boxes.get(a.id);
-    if(!b){const e=document.createElement('div'),t=document.createElement('span');e.className=a.me?'me':'';e.append(t,document.createElement('i'));$('talk').append(e);boxes.set(a.id,b={e,t})}
-    if(b.say!==a.say||b.vw!==vw||b.f!==fontsIn){b.say=b.t.textContent=a.say;b.vw=vw;b.f=fontsIn;b.e.style.width='';b.e.style.width=Math.ceil(b.t.getBoundingClientRect().width)+25+'px';b.w=b.e.offsetWidth;b.h=b.e.offsetHeight}
+    if(!b){const e=document.createElement('div'),t=document.createElement('canvas');e.className=a.me?'me':'';e.append(t,document.createElement('i'));$('talk').append(e);boxes.set(a.id,b={e,t})}
+    if(b.say!==a.say||b.vw!==vw||b.f!==fontsIn){b.say=a.say;pixelText(b.t,a.say,Math.min(190,vw-70));b.vw=vw;b.f=fontsIn;b.w=b.e.offsetWidth;b.h=b.e.offsetHeight}
     const L=Math.round(num(x-b.w/2,12,Math.max(12,vw-b.w-12))),min=(L<log.right+6?log.bottom:56)+10;const near=put.filter(p=>L<p.r+8&&L+b.w>p.l-8),want=Math.max(min,y-b.h-12),max=vh-barH-b.h-14;
     // nearest free height; when the screen is full the words are still in the chat list
     const T=[want,...near.flatMap(p=>[p.t-b.h-15,p.b+15])].map(Math.round).filter(T=>T>=min-1&&T<=max&&!near.some(p=>T<p.b+14&&T+b.h>p.t-14)).sort((p,q)=>Math.abs(p-want)-Math.abs(q-want))[0];
     const hide=T==null||a.bot&&T>y+10;b.e.style.visibility=hide?'hidden':'';if(hide)continue;
     b.e.style.transform=`translate(${L}px,${T}px)`;b.e.style.setProperty('--t',Math.round(num(x-L,12,b.w-12))+'px');put.push({l:L,r:L+b.w,t:T,b:T+b.h})}
   for(const[id,b]of boxes)if(!live.has(id)){b.e.remove();boxes.delete(id)}}
-let fontsIn=0;document.fonts?.addEventListener?.('loadingdone',()=>fontsIn++);
+document.fonts?.addEventListener?.('loadingdone',()=>fontsIn++);
 const bulbs=(o,t)=>o.cv.lights?.forEach(([x,y],i)=>{const on=calm||(Math.floor(t/600)+i)%3;if(!on)return;const X=Math.round(o.x-o.ax)+x,Y=Math.round(o.y-o.ay)+y,a=g.globalAlpha;g.fillStyle=['#ff8c9c','#fff0a0','#a5e4ff'][i%3];g.globalAlpha=a*.3;g.fillRect(X-4,Y-3,8,6);g.fillRect(X-3,Y-4,6,8);g.globalAlpha=a;g.fillRect(X-1,Y-2,2,3)});
 let prev=performance.now(),pt=0;
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-prev)/1e3);prev=t;const now=Date.now();
