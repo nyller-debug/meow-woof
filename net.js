@@ -9,7 +9,7 @@
   const open = () => {
     const s = ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/ws');
     s.onopen = () => { wait = 1000; send(); state(true); };
-    s.onmessage = e => { const m = JSON.parse(e.data); if (m.all) { peers.clear(); m.all.forEach(put); } m.set?.forEach(put); m.off?.forEach(i => peers.delete(i)); tell(); };
+    s.onmessage = e => { const m = JSON.parse(e.data); if (m.all) { peers.clear(); peers.set(m.you, { peer: m.you, sameTab: true, isMe: true, kind: 'viewer', presence: {}, updatedAt: Date.now() }); m.all.forEach(put); } m.set?.forEach(put); m.off?.forEach(i => peers.delete(i)); tell(); };
     s.onclose = () => { if (up) state(false); setTimeout(open, wait); wait = Math.min(wait * 1.7, 10000); };
   };
   open();

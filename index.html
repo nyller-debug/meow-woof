@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
 <title>เหมียวโฮ่ง</title>
-<meta name="claude:search" content="A cute 16-bit pixel-art multiplayer hangout game in Thai, like a tiny virtual pet town or chat world. Pick one of 8 cats or 8 dogs, type a Thai or English name of up to 6 letters, walk around a snowy Christmas and New Year park with a big lit tree and falling snow, collect snacks, and talk by typing or voice in speech bubbles of up to 10 words. Works on phone and computer. Fireworks go off at midnight Thai time. Idle characters disappear after 30 minutes.">
+<meta name="claude:search" content="A cute 16-bit pixel-art multiplayer hangout game in Thai, like a tiny virtual pet town or chat world. Pick one of 8 cats or 8 dogs, type a Thai or English name of up to 6 letters, walk around a snowy Christmas and New Year park with a big lit tree and falling snow, collect snacks, make snowballs and throw them at friends, and talk by typing or voice in speech bubbles of up to 10 words. Works on phone and computer. Fireworks go off at midnight Thai time. Idle characters disappear after 30 minutes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Sarabun:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light;--ink:#3b1f4a;--pink:#ff8a94;--butter:#ffe28f;--paper:#fff8ec;--line:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink)}
 *{box-sizing:border-box;min-width:0}
@@ -16,11 +16,10 @@ button{cursor:pointer;min-height:44px;min-width:44px;padding:0 12px;background:v
 button:active{transform:translateY(2px)}
 :focus-visible{outline:3px solid #1769d2;outline-offset:4px}
 canvas{image-rendering:pixelated}
-#world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#world{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #pick,#gone{z-index:2}
 #talk{z-index:1;position:fixed;inset:0;overflow:hidden;pointer-events:none}
-#talk div{position:absolute;left:0;top:0;width:max-content;padding:7px 9px;background:#fff;box-shadow:var(--line)}
-#talk canvas{display:block}
+#talk div{position:absolute;left:0;top:0;width:max-content;max-width:min(210px,calc(100vw - 32px));padding:4px 10px;background:#fff;box-shadow:var(--line);font-weight:700;font-size:13px;line-height:1.5;text-align:center;overflow-wrap:anywhere;text-wrap:balance}
 #talk .me{background:#ffe9f1;z-index:2}
 #talk i{position:absolute;top:100%;left:var(--t);width:12px;height:9px;margin-left:-6px;background:linear-gradient(var(--ink),var(--ink)) 0 3px/12px 3px no-repeat,linear-gradient(var(--ink),var(--ink)) 3px 6px/6px 3px no-repeat}
 #talk i::after{content:"";position:absolute;left:3px;top:0;width:6px;height:6px;background:inherit;background:#fff}
@@ -120,7 +119,7 @@ const $=i=>document.getElementById(i);
 const IDLE=30*60e3, SLEEP=2*60e3, MAXW=10, W=1280, H=960, S=40;
 const store={get(k){try{return JSON.parse(sessionStorage.getItem(k)||localStorage.getItem(k))}catch{return null}},
   set(k,v,s){try{(s?sessionStorage:localStorage).setItem(k,JSON.stringify(v))}catch{}},del(k){try{sessionStorage.removeItem(k)}catch{}}};
-const PXF='500 16px Sarabun,Thonburi,"Noto Sans Thai",sans-serif';let fontsIn=0;
+let fontsIn=0;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- text rules ---------- */
@@ -313,13 +312,15 @@ const keys=new Set(),others=new Map();
 const touch=()=>{last=Date.now()};
 const num=(v,a,b)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):a;
 const saveMe=()=>me&&store.set('mh.in',{n:me.n,k:me.k,x:me.x,y:me.y,score,last},1);
-function publish(force){if(!room||!me)return;const o={n:me.n,k:me.k,x:Math.round(me.x),y:Math.round(me.y),d:me.d,w:me.w,z:me.z?1:0,m:me.m||null},s=JSON.stringify(o),t=performance.now();
+function publish(force){if(!room||!me)return;const o={n:me.n,k:me.k,x:Math.round(me.x),y:Math.round(me.y),d:me.d,w:me.w,z:me.z?1:0,m:me.m||null,b:me.ball?1:0,s:me.s||null},s=JSON.stringify(o),t=performance.now();
   if(s===sent||!force&&t-sentAt<90)return;sent=s;sentAt=t;room.presence(o).catch(()=>{})}
+let myId='';
 function peers(list){const seen=new Set();
-  for(const p of list){if(p.sameTab||p.kind!='viewer')continue;const r=p.presence,n=cleanName(r.n);if(!n)continue;seen.add(p.peer);
-    let o=others.get(p.peer);const x=num(r.x,0,W),y=num(r.y,0,H),m=r.m&&typeof r.m=='object'?r.m:null,fresh=!o;
-    if(!o){others.set(p.peer,o={x,y,mid:m?.i});line(n,'เข้ามาในสวน')}
-    Object.assign(o,{n,k:num(r.k,0,15)|0,tx:x,ty:y,d:num(r.d,0,3)|0,w:r.w?1:0,z:!!r.z,at:p.updatedAt});
+  for(const p of list){if(p.sameTab){myId=p.peer;continue}if(p.kind!='viewer')continue;const r=p.presence,n=cleanName(r.n);if(!n)continue;seen.add(p.peer);
+    let o=others.get(p.peer);const x=num(r.x,0,W),y=num(r.y,0,H),m=r.m&&typeof r.m=='object'?r.m:null,fresh=!o,sn=r.s&&typeof r.s=='object'?r.s:null;
+    if(!o){others.set(p.peer,o={x,y,mid:m?.i,sid:sn?.i});line(n,'เข้ามาในสวน')}
+    Object.assign(o,{n,k:num(r.k,0,15)|0,tx:x,ty:y,d:num(r.d,0,3)|0,w:r.w?1:0,z:!!r.z,ball:!!r.b,at:p.updatedAt});
+    if(!fresh&&sn&&sn.i!==o.sid){o.sid=sn.i;const now=Date.now();if(now-(o.threw||0)>500){o.threw=now;toss(p.peer,String(sn.to)===myId?'me':String(sn.to))}}
     if(!fresh&&m&&m.i!==o.mid){o.mid=m.i;const t=cleanText(m.t);if(t){o.say=t;o.until=Date.now()+8e3;line(n,t,1)}}}
   for(const[id,o]of others)if(!seen.has(id)){others.delete(id);line(o.n,'กลับบ้านแล้ว')}
   net()}
@@ -343,8 +344,8 @@ function enter(o){let[x,y]=[o.x,o.y];if(x==null||!free(x,y,8)){const a=Math.rand
   me={n:o.n,k:o.k,x,y,d:0,w:0};score=o.score||0;touch();goal=null;keys.clear();
   $('pick').hidden=$('gone').hidden=true;$('play').hidden=false;$('score').textContent=score;$('cry').textContent=K[me.k].dog?'โฮ่ง!':'เหมียว!';
   const g=$('snack').getContext('2d');g.clearRect(0,0,16,12);g.drawImage(K[me.k].dog?bone:fish,0,0);
-  store.set('mh.me',{n:me.n,k:me.k});sent='';publish(1);saveMe();net()}
-function leave(){room?.presence({n:null,k:null,x:null,y:null,d:null,w:null,z:null,m:null}).catch(()=>{});me=null;sent='';store.del('mh.in');hush();net()}
+  store.set('mh.me',{n:me.n,k:me.k});sent='';publish(1);saveMe();net();tip('กดค้างที่พื้นเพื่อปั้นหิมะ แล้วแตะตัวที่จะปา')}
+function leave(){room?.presence({n:null,k:null,x:null,y:null,d:null,w:null,z:null,m:null,b:null,s:null}).catch(()=>{});me=null;sent='';store.del('mh.in');hush();net()}
 let ghost=null;
 function checkIdle(){if(me&&Date.now()-last>=IDLE){ghost={n:me.n,k:me.k,score};leave();$('play').hidden=true;$('gone').hidden=false;$('back').focus()}
   net()}
@@ -369,8 +370,7 @@ function logo(){const c=document.createElement('canvas');c.width=150;c.height=50
   const m=g.getImageData(0,0,150,50).data,p=new Px(150,50);p.part('#3b1f4a',q=>{for(let y=0;y<48;y++)for(let x=0;x<150;x++)if(m[(y*150+x)*4+3]>110){q.set(x,y+1,'#c23a72');q.set(x,y+2,'#c23a72')}
     for(let y=0;y<48;y++)for(let x=0;x<150;x++)if(m[(y*150+x)*4+3]>110)q.set(x,y,y<20?'#fff1a8':y<28?'#ffc861':'#ff8a5c')});
   const L=$('logo');L.width=150;L.height=50;L.style.width='300px';L.getContext('2d').drawImage(p.canvas(),0,0)}
-logo();document.fonts?.load(PXF,'กa').then(()=>fontsIn++).catch(()=>{});
-document.fonts?.load('700 31px Mali','เหมียวโฮ่ง').then(logo).catch(()=>{});
+logo();document.fonts?.load('700 31px Mali','เหมียวโฮ่ง').then(logo).catch(()=>{});
 
 /* ---------- chat ---------- */
 const say=$('say'),cnt=$('cnt');let tipT,cool=0;
@@ -414,13 +414,30 @@ addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>key
   b.innerHTML=`<svg viewBox="0 0 9 9" fill="currentColor" shape-rendering="crispEdges" style="transform:rotate(${r}deg)"><path d="M4 1h1v1h1v2h1v2h1v2H1V6h1V4h1V2h1z"/></svg>`;
   b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(c);goal=null;touch()};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys.delete(c);b.oncontextmenu=e=>e.preventDefault();$('pad').append(b)});
 const cv=$('world'),g=cv.getContext('2d');const ZS=[1,1.5,2,2.5,3];let want=ZS.includes(store.get('mh.zoom'))?store.get('mh.zoom'):1.5,minZ=1,Z=2,dpr=1,cam={x:0,y:0},vw=0,vh=0,barH=70;
+/* ---------- snowballs: hold the ground to roll one, tap someone to throw it ---------- */
+const HOLD=350, ROLL=650, at=new Map(), balls=[], bursts=[], hits=new Map();let thrown=0;
+function toss(from,to){const a=at.get(from),b=at.get(to);if(a&&b&&from!==to&&balls.length<60)balls.push({to,x:a.x,y:a.y-26,t:performance.now()})}
+function throwAt(id){const b=at.get(id);if(!b||!me?.ball)return;me.ball=0;thrown++;goal=null;me.d=heading(b.x-me.x,b.y-me.y,me.d);me.s={i:Date.now(),to:id};toss('me',id);publish(1)}
+function pickAt([x,y]){let best=null,bd=1e9;const m=Math.max(18,26/Z);for(const[id,p]of at){if(id=='me')continue;const dx=Math.abs(x-p.x),dy=Math.abs(y-(p.y-17));if(dx<m&&dy<m+6&&dx+dy<bd){bd=dx+dy;best=id}}return best}
+const snow=(x,y,r)=>{for(const[c,q,o]of[['#3b1f4a',r+1,0],['#c3d6f2',r,0],['#ffffff',r*.8,-r*.2]]){g.fillStyle=c;for(let j=-Math.ceil(q);j<=q;j++){const w=Math.round(Math.sqrt(Math.max(0,q*q-j*j)));if(w)g.fillRect(Math.round(x+o)-w,Math.round(y+o)+j,w*2,1)}}};
+function snowplay(t,who){const now=Date.now();
+  for(const a of who){const h=hits.get(a.id);if(h&&t-h<2600){g.fillStyle='#ffffff';for(let i=0;i<9;i++)g.fillRect(Math.round(a.x-11+i*2.5),Math.round(a.y-33+Math.abs(i-4)*.9-rnd(i,h|0)*3),4,4);g.fillStyle='#c3d6f2';g.fillRect(Math.round(a.x-9),Math.round(a.y-28),18,1)}
+    const roll=a.me&&held&&!held.drag&&!me.ball?(now-held.t-HOLD)/ROLL:0;
+    if(a.ball)snow(a.x,a.y-46+(calm?0:Math.round(Math.sin(t/200))),5);else if(roll>0)snow(a.x+(calm?0:Math.round(Math.sin(t/50))),a.y-4-roll*38,1+Math.min(1,roll)*4);
+    else if(me?.ball&&!a.me){const y=Math.round(a.y-48+(calm?0:Math.sin(t/160)*2)),x=Math.round(a.x);for(const[c,o]of[['#3b1f4a',1],['#ff5a6e',0]]){g.fillStyle=c;for(let i=0;i<4+o;i++)g.fillRect(x-4-o+i,y+i-o,(4+o-i)*2,1+o)}}}
+  for(let i=balls.length;i--;){const b=balls[i],p=at.get(b.to),q=(t-b.t)/550;if(!p){balls.splice(i,1);continue}
+    if(q>=1){balls.splice(i,1);hits.set(b.to,t);bursts.push({x:p.x,y:p.y-24,t});pops.push({x:p.x,y:p.y-30,t,s:'โป๊ะ!'});continue}
+    snow(b.x+(p.x-b.x)*q,b.y+(p.y-24-b.y)*q-Math.sin(q*Math.PI)*34,4)}
+  for(let i=bursts.length;i--;){const b=bursts[i],q=(t-b.t)/500;if(q>1){bursts.splice(i,1);continue}for(let j=0;j<14;j++){const w=j/14*6.283,l=(10+rnd(j,3)*16)*q;g.fillStyle=j%3?'#ffffff':'#c3d6f2';g.globalAlpha=1-q*q;g.fillRect(Math.round(b.x+Math.cos(w)*l),Math.round(b.y+Math.sin(w)*l*.8+q*q*14),3,3)}g.globalAlpha=1}}
 const toWorld=e=>[e.clientX/Z+cam.x,e.clientY/Z+cam.y];
-cv.onpointerdown=e=>{if(!me)return;document.activeElement?.blur?.();cv.setPointerCapture(e.pointerId);held={t:Date.now(),x:e.clientX,y:e.clientY};goal=toWorld(e);stuck=0;touch()};
-cv.onpointermove=e=>{if(held){held.x=e.clientX;held.y=e.clientY}};
-cv.onpointerup=cv.onpointercancel=()=>{if(held&&Date.now()-held.t>350)goal=null;held=null};
+cv.onpointerdown=e=>{if(!me||held)return;document.activeElement?.blur?.();cv.setPointerCapture(e.pointerId);held={id:e.pointerId,t:Date.now(),x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY};touch()};
+cv.onpointermove=e=>{if(held?.id!==e.pointerId)return;held.x=e.clientX;held.y=e.clientY;if(Math.hypot(held.x-held.x0,held.y-held.y0)>14)held.drag=true};
+cv.onpointerup=e=>{if(!held||held.id!==e.pointerId)return;const h=held;held=null;if(!me)return;touch();if(h.drag){goal=null;return}if(Date.now()-h.t>=HOLD)return;
+  const id=pickAt(toWorld(e));if(id&&me.ball)return throwAt(id);if(id)tip('กดค้างที่พื้นปั้นหิมะก่อน แล้วค่อยแตะตัวที่จะปา');goal=toWorld(e);stuck=0};
+cv.onpointercancel=()=>{if(held?.drag)goal=null;held=null};cv.oncontextmenu=e=>e.preventDefault();
 let stuck=0;
 function step(dt){let vx=0,vy=0;for(const k of keys){vx+=DIR[k][0];vy+=DIR[k][1]}
-  if(held&&Date.now()-held.t>200){goal=[held.x/Z+cam.x,held.y/Z+cam.y]}
+  if(held?.drag)goal=[held.x/Z+cam.x,held.y/Z+cam.y];else if(held&&!me.ball){const h=Date.now()-held.t;if(h>HOLD){if(vx||vy)held.t=Date.now();else{goal=null;touch();if(h>HOLD+ROLL){me.ball=1;publish(1)}}}}
   if(!vx&&!vy&&goal){vx=goal[0]-me.x;vy=goal[1]-me.y;if(Math.hypot(vx,vy)<4){vx=vy=0;if(!held)goal=null}}
   const l=Math.hypot(vx,vy);me.w=l?1:0;if(!l)return;touch();
   const ox=me.x,oy=me.y,sp=92*dt;me.d=heading(vx,vy,me.d);me.x+=vx/l*sp;me.y+=vy/l*sp;
@@ -455,22 +472,12 @@ function size(){dpr=Math.min(3,devicePixelRatio||1);vw=innerWidth;vh=innerHeight
 size();addEventListener('resize',size);
 const zoom=d=>{want=(d>0?ZS.find(z=>z>Z+.01):ZS.findLast(z=>z<Z-.01))??want;try{localStorage.setItem('mh.zoom',want)}catch{}touch();size()};$('zo').onclick=()=>zoom(-1);$('zi').onclick=()=>zoom(1);
 const F=(w,s)=>`${w} ${s}px Mali,"Noto Sans Thai",sans-serif`;
-// 8-bit lettering: text drawn small with no smoothing, then cropped to its real ink,
-// so the bubble (a page element around it) always fits whatever font the phone has.
-const sheet=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
-function pixelText(c,text,max){sheet.font=PXF;const wide=t=>sheet.measureText(t).width,L=[''];
-  for(let[s]of words(text)){if(L.at(-1)&&wide(L.at(-1)+s)>max){L.push('');s=s.trimStart()}
-    if(wide(s)>max)for(const{segment:q}of segG?segG.segment(s):[...s].map(segment=>({segment}))){if(L.at(-1)&&wide(L.at(-1)+q)>max)L.push('');L[L.length-1]+=q}
-    else L[L.length-1]+=s}
-  const W0=max+80,H0=L.length*21+20;sheet.canvas.width=W0;sheet.canvas.height=H0;sheet.font=PXF;sheet.textAlign='center';L.forEach((t,i)=>sheet.fillText(t.trim(),W0/2,24+i*21));
-  const m=sheet.getImageData(0,0,W0,H0),d=m.data;let l=W0,t=H0,R=0,b=0;
-  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const i=(y*W0+x)*4,on=d[i+3]>100;d[i]=59;d[i+1]=31;d[i+2]=74;d[i+3]=on?255:0;if(on){if(x<l)l=x;if(x>R)R=x;if(y<t)t=y;if(y>b)b=y}}
-  c.width=Math.max(1,R-l+1);c.height=Math.max(1,b-t+1);c.getContext('2d').putImageData(m,-l,-t)}
+// Speech bubbles are page elements, so the box always grows to fit its text in any font.
 const boxes=new Map();
 function bubbles(list){const live=new Set(),put=[],log=$('side').getBoundingClientRect();
   for(const{a,x,y}of list){live.add(a.id);let b=boxes.get(a.id);
-    if(!b){const e=document.createElement('div'),t=document.createElement('canvas');e.className=a.me?'me':'';e.append(t,document.createElement('i'));$('talk').append(e);boxes.set(a.id,b={e,t})}
-    if(b.say!==a.say||b.vw!==vw||b.f!==fontsIn){b.say=a.say;pixelText(b.t,a.say,Math.min(190,vw-70));b.vw=vw;b.f=fontsIn;b.w=b.e.offsetWidth;b.h=b.e.offsetHeight}
+    if(!b){const e=document.createElement('div'),t=document.createElement('span');e.className=a.me?'me':'';e.append(t,document.createElement('i'));$('talk').append(e);boxes.set(a.id,b={e,t})}
+    if(b.say!==a.say||b.vw!==vw||b.f!==fontsIn){b.say=b.t.textContent=a.say;b.e.style.width='';b.e.style.width=Math.ceil(b.t.getBoundingClientRect().width)+21+'px';b.vw=vw;b.f=fontsIn;b.w=b.e.offsetWidth;b.h=b.e.offsetHeight}
     const L=Math.round(num(x-b.w/2,12,Math.max(12,vw-b.w-12))),min=(L<log.right+6?log.bottom:56)+10;const near=put.filter(p=>L<p.r+8&&L+b.w>p.l-8),want=Math.max(min,y-b.h-12),max=vh-barH-b.h-14;
     // nearest free height; when the screen is full the words are still in the chat list
     const T=[want,...near.flatMap(p=>[p.t-b.h-15,p.b+15])].map(Math.round).filter(T=>T>=min-1&&T<=max&&!near.some(p=>T<p.b+14&&T+b.h>p.t-14)).sort((p,q)=>Math.abs(p-want)-Math.abs(q-want))[0];
@@ -491,26 +498,27 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-prev)/1e
   const put=a=>{who.push(a);all.push({y:a.y,a})};
   if(me)put({...me,me:1,id:'me'});
   for(const[id,o]of others){if(now-o.at>=IDLE)continue;const q=1-Math.exp(-dt*11);if(Math.hypot(o.tx-o.x,o.ty-o.y)>160){o.x=o.tx;o.y=o.ty}const mv=Math.hypot(o.tx-o.x,o.ty-o.y);o.x+=(o.tx-o.x)*q;o.y+=(o.ty-o.y)*q;put({...o,id,w:o.w||mv>2})}
-  for(const b of BOTS)put({...b,id:'bot'+b.k,...botAt(b,now),until:Infinity,bot:1});
+  for(const b of BOTS){const id='bot'+b.k,p=botAt(b,now),h=hits.get(id);if(h&&t-h<3000)p.say=['โอ๊ย หนาวจัง!','โดนแล้ว! เอาคืนนะ','Brrr! So cold!'][b.k%3];put({...b,id,...p,until:Infinity,bot:1})}
+  at.clear();for(const a of who)at.set(a.id,a);
   if(me)for(const[id,x,y]of snacks(now)){const b=calm?0:Math.round(Math.sin(t/300+id)*1.5);all.push({y,s:[x,y,b]})}
   all.sort((p,q)=>p.y-q.y);
   for(const{o,a,s}of all){
     if(o){g.globalAlpha=me&&o.cv.height>80&&o.cv.lights&&me.y<o.y&&me.y>o.y-o.ay*.9&&Math.abs(me.x-o.x)<o.cv.width*.4?.55:1;g.drawImage(o.cv,Math.round(o.x-o.ax),Math.round(o.y-o.ay));bulbs(o,t);g.globalAlpha=1}
     else if(s){g.fillStyle='#3b1f4a33';g.fillRect(Math.round(s[0])-5,Math.round(s[1])+1,10,2);g.drawImage(K[me.k].dog?bone:fish,Math.round(s[0]-8),Math.round(s[1]-13+s[2]))}
-    else{const x=Math.round(a.x*Z)/Z,y=Math.round(a.y*Z)/Z;g.fillStyle='#3b1f4a40';g.fillRect(x-9,y-3,18,4);g.fillRect(x-7,y-4,14,6);
+    else{const hq=t-(hits.get(a.id)??-1e9),x=Math.round(a.x*Z)/Z+(hq<300&&!calm?(Math.floor(hq/50)%2?2:-2):0),y=Math.round(a.y*Z)/Z;g.fillStyle='#3b1f4a40';g.fillRect(x-9,y-3,18,4);g.fillRect(x-7,y-4,14,6);
       const fr=a.z?4:a.w?Math.floor(t/120)%4:(t/160+a.k*7|0)%24==0?4:0;g.drawImage(sprite(a.k,a.d,fr),x-20,y-38)}}
   const show=showing(now);dark+=((show?1:0)-dark)*Math.min(1,dt*1.5);
   if(dark>.01){g.fillStyle='#150b3a';g.globalAlpha=dark*.52;g.fillRect(cam.x,cam.y,bw,bh);g.globalAlpha=1;for(const o of things)bulbs(o,t)}
   for(const o of things)if(o.cv===lamp)for(const[r,al]of[[26,.1],[17,.13],[10,.2]]){g.globalAlpha=al*(1+dark);g.fillStyle='#ffe38a';g.beginPath();g.arc(o.x,o.y-48,r,0,7);g.fill()}
-  g.globalAlpha=1;
+  g.globalAlpha=1;if(me)snowplay(t,who);
   g.setTransform(dpr,0,0,dpr,0,0);g.textAlign='center';if(show)fireworks(now);snowfall(t);
   const sc=a=>[(a.x-cam.x)*Z,(a.y-cam.y)*Z];
   for(const a of who){const[x,y]=sc(a);if(x<-60||x>vw+60||y<-20||y>vh+120)continue;
     if(me||a.bot){g.font=F(700,14);const n=a.bot?a.n+' (บอท)':a.n;g.lineJoin='round';g.lineWidth=2;g.strokeStyle='#3b1f4a';g.strokeText(n,x,y+17);g.fillStyle=a.me?'#ffe28f':'#ffffff';g.fillText(n,x,y+17)}
     if(a.z&&!(a.say&&a.until>now)){g.font=F(700,18);g.fillStyle='#3b1f4a';g.fillText('z'.repeat(1+Math.floor(t/600)%3),x+16*Z,y-34*Z)}}
-  const rank=a=>a.me?0:a.bot?2:1;bubbles(me?who.filter(a=>a.say&&a.until>now).sort((p,q)=>rank(p)-rank(q)).map(a=>{const[x,y]=sc(a);return{a,x,y:y-37*Z}}).filter(({x,y})=>x>-20&&x<vw+20&&y>-37*Z&&y<vh-barH):[])
+  const rank=a=>a.me?0:a.bot?2:1;bubbles(me?who.filter(a=>a.say&&a.until>now).sort((p,q)=>rank(p)-rank(q)).map(a=>{const[x,y]=sc(a);return{a,x,y:y-(a.ball?53:37)*Z}}).filter(({x,y})=>x>-20&&x<vw+20&&y>-37*Z&&y<vh-barH):[])
   const cd=party(now),d=thDate(now);if(me){if(cd)bigText(cd,vh*.34,120);else if(show&&(thai(now)<6e4||thai(now)%6e4<1e4)&&(d.getUTCMonth()==0&&d.getUTCDate()==1||location.hash=='#fireworks'&&d.getUTCMonth()==11))bigText('สวัสดีปีใหม่ '+(d.getUTCFullYear()+543+(d.getUTCMonth()==11?1:0)),Math.max(150,vh*.24),Math.min(52,vw/9.5))}
-  for(let i=pops.length;i--;){const p=pops[i],q=(t-p.t)/700;if(q>1){pops.splice(i,1);continue}const[x,y]=sc(p);g.font=F(700,20);g.lineWidth=2;g.strokeStyle='#3b1f4a';g.strokeText('+1',x,y-q*26);g.fillStyle='#ffe28f';g.fillText('+1',x,y-q*26)}
+  for(let i=pops.length;i--;){const p=pops[i],q=(t-p.t)/700;if(q>1){pops.splice(i,1);continue}const[x,y]=sc(p);g.font=F(700,20);g.lineWidth=2;g.strokeStyle='#3b1f4a';g.strokeText(p.s||'+1',x,y-q*26);g.fillStyle='#ffe28f';g.fillText(p.s||'+1',x,y-q*26)}
 }
 new ResizeObserver(e=>{barH=$('bar').offsetHeight||70;document.body.style.setProperty('--bar',barH+'px')}).observe($('bar'));
 const was=store.get('mh.in');

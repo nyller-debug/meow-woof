@@ -20,15 +20,16 @@ let next = 1;
 const int = (v, max) => Number.isFinite(v) ? Math.min(max, Math.max(0, Math.round(v))) : 0;
 const clean = p => {
   if (!p || typeof p !== 'object' || typeof p.n !== 'string' || !p.n) return {};
-  const o = { n: p.n.slice(0, 30), k: int(p.k, 15), x: int(p.x, 1280), y: int(p.y, 960), d: int(p.d, 3), w: p.w ? 1 : 0, z: p.z ? 1 : 0 };
+  const o = { n: p.n.slice(0, 30), k: int(p.k, 15), x: int(p.x, 1280), y: int(p.y, 960), d: int(p.d, 3), w: p.w ? 1 : 0, z: p.z ? 1 : 0, b: p.b ? 1 : 0 };
   if (p.m && typeof p.m.t === 'string' && Number.isFinite(p.m.i)) o.m = { i: p.m.i, t: p.m.t.slice(0, 120) };
+  if (p.s && typeof p.s.to === 'string' && Number.isFinite(p.s.i)) o.s = { i: p.s.i, to: p.s.to.slice(0, 40) };
   return o;
 };
 wss.on('connection', ws => {
   if (players.size >= MAX) return ws.close(1013, 'full');
   const id = 'p' + next++, me = { ws, p: {}, at: Date.now(), alive: true, tokens: 40, t: Date.now() };
   players.set(id, me);
-  ws.send(JSON.stringify({ all: [...players].filter(([i, v]) => i !== id && v.p.n).map(([i, v]) => [i, v.p]) }));
+  ws.send(JSON.stringify({ you: id, all: [...players].filter(([i, v]) => i !== id && v.p.n).map(([i, v]) => [i, v.p]) }));
   ws.on('pong', () => { me.alive = true; });
   ws.on('error', () => {});
   ws.on('message', raw => {
