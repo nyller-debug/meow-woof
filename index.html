@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
 <title>เหมียวโฮ่ง</title>
-<meta name="claude:search" content="A cute 16-bit pixel-art multiplayer hangout game in Thai, like a tiny virtual pet town or chat world. Pick one of 8 cats or 8 dogs, type a Thai or English name of up to 6 letters, walk around a snowy Christmas and New Year park with a big lit tree and falling snow, collect snacks, make snowballs and throw them at friends, and talk by typing or voice in speech bubbles of up to 10 words. Works on phone and computer. Fireworks go off at midnight Thai time. Idle characters disappear after 30 minutes.">
+<meta name="claude:search" content="A cute 16-bit pixel-art multiplayer hangout game in Thai, like a tiny virtual pet town or chat world. Pick one of 8 cats or 8 dogs, type a Thai or English name of up to 6 letters, walk around a snowy Christmas and New Year park with a big lit tree and falling snow, collect snacks, make snowballs and throw them at friends, and talk by typing or voice in speech bubbles of up to 10 words. Works on phone and computer. Fireworks go off at midnight Thai time or when someone says the word. Idle characters disappear after 30 minutes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap">
 <style>
@@ -314,14 +314,14 @@ const num=(v,a,b)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):a;
 const saveMe=()=>me&&store.set('mh.in',{n:me.n,k:me.k,x:me.x,y:me.y,score,last},1);
 function publish(force){if(!room||!me)return;const o={n:me.n,k:me.k,x:Math.round(me.x),y:Math.round(me.y),d:me.d,w:me.w,z:me.z?1:0,m:me.m||null,b:me.ball?1:0,s:me.s||null},s=JSON.stringify(o),t=performance.now();
   if(s===sent||!force&&t-sentAt<90)return;sent=s;sentAt=t;room.presence(o).catch(()=>{})}
-let myId='';
+let myId='',fwUntil=0;
 function peers(list){const seen=new Set();
   for(const p of list){if(p.sameTab){myId=p.peer;continue}if(p.kind!='viewer')continue;const r=p.presence,n=cleanName(r.n);if(!n)continue;seen.add(p.peer);
     let o=others.get(p.peer);const x=num(r.x,0,W),y=num(r.y,0,H),m=r.m&&typeof r.m=='object'?r.m:null,fresh=!o,sn=r.s&&typeof r.s=='object'?r.s:null;
     if(!o){others.set(p.peer,o={x,y,mid:m?.i,sid:sn?.i});line(n,'เข้ามาในสวน')}
     Object.assign(o,{n,k:num(r.k,0,15)|0,tx:x,ty:y,d:num(r.d,0,3)|0,w:r.w?1:0,z:!!r.z,ball:!!r.b,at:p.updatedAt});
     if(!fresh&&sn&&sn.i!==o.sid){o.sid=sn.i;const now=Date.now();if(now-(o.threw||0)>500){o.threw=now;toss(p.peer,String(sn.to)===myId?'me':String(sn.to))}}
-    if(!fresh&&m&&m.i!==o.mid){o.mid=m.i;const t=cleanText(m.t);if(t){o.say=t;o.until=Date.now()+8e3;line(n,t,1)}}}
+    if(!fresh&&m&&m.i!==o.mid){o.mid=m.i;const t=cleanText(m.t);if(t){o.say=t;o.until=Date.now()+8e3;line(n,t,1);spark(t)}}}
   for(const[id,o]of others)if(!seen.has(id)){others.delete(id);line(o.n,'กลับบ้านแล้ว')}
   net()}
 const visible=()=>[...others.values()].filter(o=>Date.now()-o.at<IDLE);
@@ -344,7 +344,7 @@ function enter(o){let[x,y]=[o.x,o.y];if(x==null||!free(x,y,8)){const a=Math.rand
   me={n:o.n,k:o.k,x,y,d:0,w:0};score=o.score||0;touch();goal=null;keys.clear();
   $('pick').hidden=$('gone').hidden=true;$('play').hidden=false;$('score').textContent=score;$('cry').textContent=K[me.k].dog?'โฮ่ง!':'เหมียว!';
   const g=$('snack').getContext('2d');g.clearRect(0,0,16,12);g.drawImage(K[me.k].dog?bone:fish,0,0);
-  store.set('mh.me',{n:me.n,k:me.k});sent='';publish(1);saveMe();net();tip('กดค้างที่พื้นเพื่อปั้นหิมะ แล้วแตะตัวที่จะปา')}
+  store.set('mh.me',{n:me.n,k:me.k});sent='';publish(1);saveMe();net();tip('กดค้างที่พื้นเพื่อปั้นหิมะ แล้วแตะตัวที่จะปา หรือพิมพ์ "พลุ" เพื่อจุดพลุ')}
 function leave(){room?.presence({n:null,k:null,x:null,y:null,d:null,w:null,z:null,m:null,b:null,s:null}).catch(()=>{});me=null;sent='';store.del('mh.in');hush();net()}
 let ghost=null;
 function checkIdle(){if(me&&Date.now()-last>=IDLE){ghost={n:me.n,k:me.k,score};leave();$('play').hidden=true;$('gone').hidden=false;$('back').focus()}
@@ -377,8 +377,10 @@ const say=$('say'),cnt=$('cnt');let tipT,cool=0;
 const tip=(t,keep)=>{clearTimeout(tipT);$('tip').textContent=t;if(t&&!keep)tipT=setTimeout(()=>$('tip').textContent='',6000)};
 const recount=()=>{const n=count(say.value);cnt.textContent=`${n}/${MAXW}`;cnt.className=n>MAXW?'over':n>=7?'near':'';return n};
 say.addEventListener('input',()=>{touch();voice=null;recount();store.set('mh.draft',say.value,1)});
+// saying the word sets off ten seconds of fireworks on every screen that hears it
+function spark(t){if(/พลุ|fireworks?/i.test(t))fwUntil=Date.now()+1e4}
 function speak(t){t=cleanText(t);if(!t||!me)return false;const now=Date.now();if(now-cool<900)return false;cool=now;touch();
-  me.m={i:now,t};me.say=t;me.until=now+8e3;line(me.n,t,1);publish(1);return true}
+  me.m={i:now,t};me.say=t;me.until=now+8e3;line(me.n,t,1);spark(t);publish(1);return true}
 $('chat').onsubmit=e=>{e.preventDefault();if(recount()>MAXW)return tip('ยาวเกิน 10 คำ ลองตัดให้สั้นลงนะ');if(speak(say.value)){hush();say.value='';recount();store.set('mh.draft','',1);tip('')}};
 $('cry').onclick=()=>speak(K[me.k].dog?'โฮ่ง โฮ่ง!':'เหมียว~');
 say.value=store.get('mh.draft')||'';recount();
@@ -450,7 +452,7 @@ function step(dt){let vx=0,vy=0;for(const k of keys){vx+=DIR[k][0];vy+=DIR[k][1]
 const pops=[];
 /* new year: everything follows the clock in Thailand (UTC+7), so all players see the same show */
 const DAY=864e5, SHOW=15*60e3, thai=now=>(now+7*36e5)%DAY, thDate=now=>new Date(now+7*36e5);
-const showing=now=>thai(now)<SHOW||location.hash=='#fireworks';
+const showing=now=>thai(now)<SHOW||now<fwUntil||location.hash=='#fireworks';
 let dark=0,nyT='';
 function party(now){const d=thDate(now),eve=d.getUTCMonth()==11&&d.getUTCDate()==31,left=Math.ceil((DAY-thai(now))/1e3),t=eve?[left/3600|0,(left/60|0)%60,left%60].map((v,i)=>i?String(v).padStart(2,'0'):v).join(':'):'';
   if(t!==nyT){nyT=t;$('ny').hidden=!t;$('left').textContent=t}return eve&&left<=10?left:0}
